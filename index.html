@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ツール・シミュレーター一覧</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #ffcc33; 
+            --secondary-color: #ffb347; 
+            --text-color: #5c4b3a; 
+            --sub-text-color: #8c7b6a;
+            --bg-color: #fdf6e3; 
+            --card-bg: #ffffff;
+            --accent-glow: rgba(255, 204, 51, 0.3);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans JP', 'Helvetica Neue', Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            -webkit-text-size-adjust: 100%;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            font-size: clamp(1.5rem, 6vw, 2rem);
+            margin: 0;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 0.05em;
+        }
+
+        .info-container {
+            width: 100%;
+            max-width: 550px;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(8px);
+            padding: 25px 20px;
+            border-radius: 20px;
+            margin-bottom: 40px;
+            border: 1px solid rgba(255, 204, 51, 0.2);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.02);
+            text-align: center;
+        }
+
+        .rule-text {
+            font-size: 0.9rem;
+            line-height: 1.8;
+        }
+
+        .warning {
+            color: #e67e22;
+            font-weight: bold;
+        }
+
+        .notice-text {
+            margin-top: 20px;
+            font-size: 0.85rem;
+            color: var(--sub-text-color);
+            line-height: 1.6;
+        }
+
+        .sns-link {
+            margin-top: 15px;
+            display: inline-block;
+            color: var(--text-color);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 700;
+            transition: opacity 0.2s;
+        }
+        .sns-link:hover {
+            opacity: 0.7;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            max-width: 960px;
+            width: 100%;
+        }
+
+        .control-panel {
+            width: 100%;
+            max-width: 960px;
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .language-toggle,
+        .offline-toggle {
+            border: 1px solid #d7c7a3;
+            background: #fff9ea;
+            color: var(--text-color);
+            border-radius: 999px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            padding: 10px 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .language-toggle {
+            border-color: #c6bce7;
+            background: #f6f2ff;
+            color: #4a4170;
+        }
+
+        .language-toggle:hover,
+        .offline-toggle:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .offline-toggle {
+            margin-left: auto;
+        }
+
+        .offline-toggle.is-on {
+            background: #f7c948;
+            border-color: #f4b400;
+            color: #5a3f00;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 40px 20px;
+            text-decoration: none;
+            color: inherit;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+            border: 1px solid rgba(0, 0, 0, 0.02);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        /* 通常カードのホバー */
+        .card:not(.coming-soon):hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 30px var(--accent-glow);
+            border-color: var(--primary-color);
+        }
+
+        /* Coming Soon（未解禁）カードの設定 */
+        .card.coming-soon {
+            opacity: 0.7;
+            cursor: default;
+            border: 1px dashed #dcd6a9;
+            background: rgba(255, 255, 255, 0.5);
+        }
+        
+        .card.coming-soon:hover {
+            transform: scale(0.98);
+        }
+
+        .icon {
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+            transition: transform 0.3s ease;
+        }
+
+        .card:not(.coming-soon):hover .icon {
+            transform: scale(1.15) rotate(5deg);
+        }
+
+        .title {
+            font-weight: 700;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        @media (max-width: 480px) {
+            body { padding: 30px 15px; }
+            .info-container { padding: 20px 15px; }
+            .rule-text { font-size: 0.85rem; }
+            .notice-text { font-size: 0.8rem; }
+            .container { gap: 15px; }
+            .card { padding: 30px 15px; }
+            .control-panel { justify-content: center; }
+            .offline-toggle { margin-left: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1 data-i18n="pageTitle">ツール・シミュレーター一覧</h1>
+</header>
+
+<div class="info-container">
+    <div class="rule-text">
+        <span data-i18n="ruleLine1">スクショ投稿や加工、トレース等はご自由にお楽しみください。</span><br>
+        <span class="warning" data-i18n="ruleLine2">※営利目的や商用利用はご遠慮ください。</span>
+    </div>
+    
+    <div class="notice-text">
+        <span data-i18n="noticeLine1">新しいツールも準備ができ次第、順次追加予定です。</span><br>
+        <span data-i18n="noticeLine2">ご意見・ご感想などはマシュマロやDMまでお寄せください。</span>
+    </div>
+
+    <a href="https://x.com/qwertyaz111" class="sns-link" target="_blank" rel="noopener noreferrer" data-i18n="snsText">𝕏 (旧Twitter)</a>
+</div>
+
+<div class="control-panel">
+    <button id="languageToggle" class="language-toggle" type="button">English</button>
+    <button id="offlineToggle" class="offline-toggle" type="button" aria-pressed="false">Offline: OFF</button>
+</div>
+
+<div class="container">
+    <a href="asset/hand-size-comparison.ja.html" class="card tool-link" data-online="https://qwertyaz111.github.io/hand-size-comparison/" data-local-ja="asset/hand-size-comparison.ja.html" data-local-en="asset/hand-size-comparison.html">
+        <div class="icon">✋</div>
+        <div class="title" data-i18n="toolHand">手の大きさ比較ツール</div>
+    </a>
+
+    <a href="asset/foot-size-comparison.ja.html" class="card tool-link" data-online="https://qwertyaz111.github.io/foot-size-comparison/" data-local-ja="asset/foot-size-comparison.ja.html" data-local-en="asset/foot-size-comparison.html">
+        <div class="icon">🦶</div>
+        <div class="title" data-i18n="toolFoot">足の大きさ比較ツール</div>
+    </a>
+
+    <a href="asset/eye-level-simulator.ja.html" class="card tool-link" data-online="https://qwertyaz111.github.io/eye-level-simulator/" data-local-ja="asset/eye-level-simulator.ja.html" data-local-en="asset/eye-level-simulator.html">
+        <div class="icon">👀</div>
+        <div class="title" data-i18n="toolEye">目線差シミュレーター</div>
+    </a>
+
+    <a href="asset/shared-shirt-simulator.ja.html" class="card tool-link" data-online="https://qwertyaz111.github.io/shared-shirt-simulator/" data-local-ja="asset/shared-shirt-simulator.ja.html" data-local-en="asset/shared-shirt-simulator.html">
+        <div class="icon">👔</div>
+        <div class="title" data-i18n="toolShirt">彼シャツシミュレーター</div>
+    </a>
+
+    <a href="asset/stroll-date-simulator.ja.html" class="card tool-link" data-online="https://qwertyaz111.github.io/stroll-date-simulator/" data-local-ja="asset/stroll-date-simulator.ja.html" data-local-en="asset/stroll-date-simulator.html">
+        <div class="icon">👣</div>
+        <div class="title" data-i18n="toolStroll">おさんぽシミュレーター</div>
+    </a>
+
+    <a href="asset/kabedon-floor-simulator.ja.html" class="card tool-link" data-online="https://qwertyaz111.github.io/kabedon-floor-simulator/" data-local-ja="asset/kabedon-floor-simulator.ja.html" data-local-en="asset/kabedon-floor-simulator.html">
+        <div class="icon">💓</div>
+        <div class="title" data-i18n="toolKabedon">床ドンシミュレーター</div>
+    </a>
+</div>
+
+<script>
+    const OFFLINE_KEY = "forceOfflineMode";
+    const LANGUAGE_KEY = "uiLanguage";
+    const languageToggleButton = document.getElementById("languageToggle");
+    const offlineToggleButton = document.getElementById("offlineToggle");
+    const toolLinks = document.querySelectorAll(".tool-link");
+    const i18nElements = document.querySelectorAll("[data-i18n]");
+
+    const TRANSLATIONS = {
+        ja: {
+            documentTitle: "ツール・シミュレーター一覧",
+            pageTitle: "ツール・シミュレーター一覧",
+            ruleLine1: "スクショ投稿や加工、トレース等はご自由にお楽しみください。",
+            ruleLine2: "※営利目的や商用利用はご遠慮ください。",
+            noticeLine1: "新しいツールも準備ができ次第、順次追加予定です。",
+            noticeLine2: "ご意見・ご感想などはマシュマロやDMまでお寄せください。",
+            snsText: "𝕏 (旧Twitter)",
+            toolHand: "手の大きさ比較ツール",
+            toolFoot: "足の大きさ比較ツール",
+            toolEye: "目線差シミュレーター",
+            toolShirt: "彼シャツシミュレーター",
+            toolStroll: "おさんぽシミュレーター",
+            toolKabedon: "床ドンシミュレーター",
+            offlineOn: "Offline: ON",
+            offlineOff: "Offline: OFF"
+        },
+        en: {
+            documentTitle: "Tool & Simulator List",
+            pageTitle: "Tool & Simulator List",
+            ruleLine1: "Feel free to post screenshots, edit, or trace your results.",
+            ruleLine2: "Commercial use is not allowed.",
+            noticeLine1: "More tools will be added as soon as they are ready.",
+            noticeLine2: "Please send your feedback via Marshmallow or DM.",
+            snsText: "𝕏 (formerly Twitter)",
+            toolHand: "Hand Size Comparison",
+            toolFoot: "Foot Size Comparison",
+            toolEye: "Eye Level Simulator",
+            toolShirt: "Shared Shirt Simulator",
+            toolStroll: "Stroll Date Simulator",
+            toolKabedon: "Kabedon Floor Simulator",
+            offlineOn: "Offline: ON",
+            offlineOff: "Offline: OFF"
+        }
+    };
+
+    function readLanguageSetting() {
+        const saved = localStorage.getItem(LANGUAGE_KEY);
+        return saved === "en" ? "en" : "ja";
+    }
+
+    function writeLanguageSetting(lang) {
+        localStorage.setItem(LANGUAGE_KEY, lang);
+    }
+
+    function textOf(key) {
+        const language = readLanguageSetting();
+        return TRANSLATIONS[language][key] || "";
+    }
+
+    function localUrlFor(link) {
+        const language = readLanguageSetting();
+        return language === "en" ? link.dataset.localEn : link.dataset.localJa;
+    }
+
+    function paintLanguageToggle(lang) {
+        languageToggleButton.textContent = lang === "ja" ? "English" : "日本語";
+    }
+
+    function applyLanguage(lang) {
+        document.documentElement.lang = lang;
+        document.title = TRANSLATIONS[lang].documentTitle;
+
+        i18nElements.forEach((element) => {
+            const key = element.dataset.i18n;
+            element.textContent = TRANSLATIONS[lang][key] || "";
+        });
+
+        paintLanguageToggle(lang);
+        paintToggle(readOfflineSetting());
+        toolLinks.forEach((link) => {
+            link.href = localUrlFor(link);
+        });
+    }
+
+    function readOfflineSetting() {
+        return localStorage.getItem(OFFLINE_KEY) === "1";
+    }
+
+    function writeOfflineSetting(enabled) {
+        localStorage.setItem(OFFLINE_KEY, enabled ? "1" : "0");
+    }
+
+    function paintToggle(enabled) {
+        offlineToggleButton.classList.toggle("is-on", enabled);
+        offlineToggleButton.textContent = enabled ? textOf("offlineOn") : textOf("offlineOff");
+        offlineToggleButton.setAttribute("aria-pressed", enabled ? "true" : "false");
+    }
+
+    async function canReachOnline(url, timeoutMs = 2500) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+        try {
+            await fetch(url, {
+                method: "GET",
+                mode: "no-cors",
+                cache: "no-store",
+                signal: controller.signal
+            });
+            return true;
+        } catch (_error) {
+            return false;
+        } finally {
+            clearTimeout(timer);
+        }
+    }
+
+    async function openSmartLink(event) {
+        event.preventDefault();
+
+        const link = event.currentTarget;
+        const onlineUrl = link.dataset.online;
+        const localUrl = localUrlFor(link);
+        const forceOffline = readOfflineSetting();
+
+        if (forceOffline) {
+            window.location.href = localUrl;
+            return;
+        }
+
+        const reachable = await canReachOnline(onlineUrl);
+        window.location.href = reachable ? onlineUrl : localUrl;
+    }
+
+    offlineToggleButton.addEventListener("click", () => {
+        const nextValue = !readOfflineSetting();
+        writeOfflineSetting(nextValue);
+        paintToggle(nextValue);
+    });
+
+    languageToggleButton.addEventListener("click", () => {
+        const nextLanguage = readLanguageSetting() === "ja" ? "en" : "ja";
+        writeLanguageSetting(nextLanguage);
+        applyLanguage(nextLanguage);
+    });
+
+    toolLinks.forEach((link) => {
+        link.addEventListener("click", openSmartLink);
+    });
+
+    applyLanguage(readLanguageSetting());
+</script>
+
+</body>
+</html>
